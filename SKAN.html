@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СКАН - Сервис поиска публикаций</title>
+    <style>
+        :root {
+            --primary-color: #029491;
+            --secondary-color: #5973ff;
+            --text-color: #1A1A1A;
+            --bg-color: #ffffff;
+            --border-color: #e0e0e0;
+            --error-color: #ff5959;
+            --footer-bg: #029491;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #fff;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            min-height: 80px;
+        }
+
+        .logo img {
+            height: 35px;
+            width: auto;
+            display: block;
+        }
+
+        nav {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.8;
+        }
+
+        .btn-primary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--secondary-color);
+            border: 1px solid var(--secondary-color);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 14px;
+        }
+
+        .limits {
+            background: #f4f4f4;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 12px;
+            text-align: right;
+            line-height: 1.4;
+            color: #666;
+        }
+
+        .limits b {
+            color: var(--text-color);
+        }
+
+        .avatar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar img {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background-color: #ccc;
+            object-fit: cover;
+        }
+
+        .btn-logout {
+            background: none;
+            border: none;
+            color: #999;
+            font-size: 12px;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .page {
+            display: none;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            flex: 1;
+            width: 100%;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .hero {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 100px;
+            padding-top: 40px;
+        }
+
+        .hero-content {
+            max-width: 55%;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            line-height: 1.1;
+            font-weight: 900;
+            letter-spacing: -1px;
+        }
+
+        .hero p {
+            color: #666;
+            margin-bottom: 35px;
+            font-size: 18px;
+            max-width: 80%;
+        }
+
+        .hero-image img {
+            max-width: 450px;
+            width: 100%;
+            object-fit: contain;
+        }
+
+        .section-title {
+            text-align: left;
+            font-size: 36px;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            font-weight: 900;
+        }
+
+        .carousel-container {
+            position: relative;
+            margin-bottom: 100px;
+        }
+
+        .carousel {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            overflow: hidden;
+        }
+
+        .carousel-track {
+            display: flex;
+            gap: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .carousel-card {
+            min-width: calc(33.333% - 14px);
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        }
+
+        .carousel-icon {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 20px;
+            object-fit: contain;
+        }
+
+        .carousel-card h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .carousel-card p {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .carousel-btn {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            z-index: 10;
+            flex-shrink: 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            color: #666;
+        }
+
+        .illustration-main {
+            text-align: center;
+            margin-bottom: 100px;
+        }
+
+        .illustration-main img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .tariffs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 80px;
+        }
+
+        .tariff-card {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        }
+
+        .tariff-header {
+            padding: 30px 30px 20px;
+            position: relative;
+        }
+
+        .tariff-card[data-tariff="beginner"] .tariff-header { background: #fff7e6; }
+        .tariff-card[data-tariff="pro"] .tariff-header { background: #e6f7f8; }
+        .tariff-card[data-tariff="business"] .tariff-header { background: #1a1a1a; color: #fff; }
+
+        .tariff-header h3 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .tariff-header p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .tariff-header img {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+        }
+
+        .tariff-body {
+            padding: 30px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .price-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+
+        .price {
+            font-size: 32px;
+            font-weight: 900;
+        }
+
+        .old-price {
+            font-size: 18px;
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .installment {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .tariff-features {
+            list-style: none;
+            margin-bottom: 30px;
+            flex: 1;
+        }
+
+        .tariff-features li {
+            margin-bottom: 12px;
+            position: relative;
+            padding-left: 25px;
+            font-size: 14px;
+        }
+
+        .tariff-features li::before {
+            content: '✓';
+            color: var(--primary-color);
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        .tariff-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 5px;
+            border: none;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            background: var(--secondary-color);
+            color: white;
+            transition: opacity 0.2s;
+        }
+
+        .tariff-btn:hover { opacity: 0.8; }
+
+        .tariff-card.current .tariff-btn {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .tariff-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--primary-color);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .tariff-card.current .tariff-badge { display: block; }
+        .tariff-card.current .tariff-header img { display: none; }
+
+        .login-layout {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1000px;
+            margin: 60px auto;
+            gap: 50px;
+            padding: 0 20px;
+        }
+
+        .login-left {
+            flex: 1;
+        }
+
+        .login-left h2 {
+            font-size: 36px;
+            text-transform: uppercase;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 40px;
+            letter-spacing: -0.5px;
+        }
+
+        .login-left img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .login-right {
+            flex: 1;
+            display: flex;
+            justify-content: flex-end;
+            position: relative;
+        }
+
+        .login-container {
+            position: relative;
+            max-width: 400px;
+            width: 100%;
+            background: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        .padlock-icon {
+            position: absolute;
+            top: -45px;
+            left: -30px;
+            width: 90px;
+            height: auto;
+            z-index: 10;
+        }
+
+        .login-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .login-tabs div {
+            padding: 10px 20px;
+            cursor: pointer;
+            color: #999;
+            font-weight: 500;
+        }
+
+        .login-tabs div.active {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+            outline: none;
+            background-color: #fff;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--secondary-color);
+        }
+
+        .error-text {
+            color: var(--error-color);
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .form-group.has-error .error-text { display: block; }
+        .form-group.has-error input { border-color: var(--error-color); }
+
+        .btn-block { width: 100%; padding: 12px; font-size: 16px; }
+
+        .social-login {
+            margin-top: 30px;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+
+        .social-login p {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 15px;
+        }
+
+        .social-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .social-buttons button {
+            padding: 8px 15px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .search-layout {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .search-left {
+            flex: 1.2;
+        }
+
+        .search-left h2 {
+            font-size: 36px;
+            text-transform: uppercase;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 15px;
+            letter-spacing: -0.5px;
+        }
+
+        .search-left p {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .search-form {
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        }
+
+        .search-form-content {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-inputs {
+            flex: 1;
+        }
+
+        .form-checkboxes {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 13px;
+            cursor: pointer;
+            color: #333;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            margin-top: 2px;
+        }
+
+        .date-range { display: flex; gap: 10px; }
+        .date-range input { flex: 1; }
+        .required-mark { color: var(--error-color); }
+
+        .search-right {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .search-right img {
+            max-width: 100%;
+            height: auto;
+            max-height: 400px;
+        }
+
+        .results-container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 10px;
+        }
+
+        .histogram-section { margin-bottom: 40px; }
+
+        .histogram-table-wrapper {
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+        }
+
+        .histogram-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            min-width: 600px;
+        }
+
+        .histogram-table th, .histogram-table td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .histogram-table th {
+            background: var(--primary-color);
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .histogram-table td:first-child {
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .documents-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .document-card {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+
+        .doc-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .doc-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+            text-decoration: none;
+            display: block;
+        }
+
+        .doc-content {
+            font-size: 14px;
+            color: #444;
+            margin-bottom: 20px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .doc-footer {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: #888;
+        }
+
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        footer {
+            background-color: var(--footer-bg);
+            color: #fff;
+            padding: 40px;
+            margin-top: auto;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .footer-logo img {
+            height: 40px;
+            width: auto;
+        }
+
+        .footer-info {
+            text-align: right;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .footer-info p { margin-bottom: 5px; }
+
+        @media (max-width: 992px) {
+            .carousel-card { min-width: calc(50% - 10px); }
+            .hero { flex-direction: column; text-align: center; }
+            .hero-content { max-width: 100%; margin-bottom: 40px; }
+            .hero p { max-width: 100%; margin: 0 auto 30px; }
+            .login-layout, .search-layout { flex-direction: column; }
+            .login-left, .search-left { text-align: center; width: 100%; }
+            .login-left h2, .search-left h2 { font-size: 28px; }
+            .login-right, .search-right { justify-content: center; width: 100%; margin-top: 40px; }
+            .padlock-icon { left: 20px; }
+            .search-form-content { flex-direction: column; }
+        }
+
+        @media (max-width: 768px) {
+            header { flex-direction: column; gap: 15px; padding: 15px; }
+            nav { flex-wrap: wrap; justify-content: center; }
+            .carousel-card { min-width: calc(100% - 0px); }
+            .date-range { flex-direction: column; }
+            .footer-content { flex-direction: column; gap: 20px; align-items: center; text-align: center; }
+            .footer-info { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="logo" onclick="navigate('main'); return false;">
+            <img src="IMAGES/SGN.svg" alt="Логотип">
+        </a>
+        <nav>
+            <a href="#" onclick="navigate('main'); return false;">Главная</a>
+            <a href="#">Тарифы</a>
+            <a href="#">FAQ</a>
+        </nav>
+        
+        <div id="auth-block" class="auth-buttons">
+            <a href="#" class="btn" style="color:#666;">Зарегистрироваться</a>
+            <button class="btn btn-primary" onclick="navigate('login')">Войти</button>
+        </div>
+
+        <div id="user-block" class="user-info" style="display: none;">
+            <div class="limits">
+                Использовано компаний: <b id="used-companies">0</b><br>
+                Лимит по компаниям: <b id="company-limit">0</b>
+            </div>
+            <div class="avatar">
+                <span>Алексей А.</span>
+                <img src="IMAGES/img/avatar.svg" alt="Аватар">
+                <button class="btn-logout" onclick="logout()">Выйти</button>
+            </div>
+        </div>
+    </header>
+
+    <section id="page-main" class="page active">
+        <div class="hero">
+            <div class="hero-content">
+                <h1>СЕРВИС ПО ПОИСКУ ПУБЛИКАЦИЙ О КОМПАНИИ ПО ЕГО ИНН</h1>
+                <p>Комплексный анализ публикаций, получение данных в формате PDF на электронную почту.</p>
+                <button class="btn btn-primary" onclick="navigate('search')" id="main-search-btn" style="padding: 15px 35px; font-size: 16px;">Запросить данные</button>
+            </div>
+            <div class="hero-image">
+                <img src="IMAGES/Group_13.png" alt="Иллюстрация">
+            </div>
+        </div>
+
+        <h2 class="section-title">ПОЧЕМУ ИМЕННО МЫ</h2>
+        <div class="carousel-container">
+            <div class="carousel">
+                <button class="carousel-btn" onclick="moveCarousel(-1)">&#10094;</button>
+                <div class="carousel-track" id="carousel-track">
+                    <div class="carousel-card">
+                        <img src="IMAGES/Maskgroup.svg" alt="Скорость" class="carousel-icon">
+                        <p>Высокая и оперативная скорость обработки заявки</p>
+                    </div>
+                    <div class="carousel-card">
+                        <img src="IMAGES/Maskgroup1.svg" alt="Поиск" class="carousel-icon">
+                        <p>Огромная комплексная база данных, обеспечивающая объективный ответ на запрос</p>
+                    </div>
+                    <div class="carousel-card">
+                        <img src="IMAGES/Mask_group2.svg" alt="Безопасность" class="carousel-icon">
+                        <p>Защита конфеденциальных сведений, не подлежащих разглашению по федеральному законодательству</p>
+                    </div>
+                </div>
+                <button class="carousel-btn" onclick="moveCarousel(1)">&#10095;</button>
+            </div>
+        </div>
+
+        <div class="illustration-main">
+            <img src="IMAGES/Group_14.png" alt="Иллюстрация с галочкой">
+        </div>
+
+        <h2 class="section-title">НАШИ ТАРИФЫ</h2>
+        <div class="tariffs" id="tariffs-container">
+            <div class="tariff-card" data-tariff="beginner">
+                <div class="tariff-header">
+                    <h3>Beginner</h3>
+                    <p>Для небольшого исследования</p>
+                    <img src="IMAGES/Group_1171274215.svg" alt="Иконка тарифа">
+                    <div class="tariff-badge">Текущий тариф</div>
+                </div>
+                <div class="tariff-body">
+                    <div class="price-row">
+                        <span class="price">799 ₽</span>
+                        <span class="old-price">1 200 ₽</span>
+                    </div>
+                    <p class="installment">или 150 ₽/мес. при рассрочке на 24 мес.</p>
+                    <ul class="tariff-features">
+                        <li>Безлимитная история запросов</li>
+                        <li>Безопасная сделка</li>
+                        <li>Поддержка 24/7</li>
+                    </ul>
+                    <button class="tariff-btn">Перейти в личный кабинет</button>
+                </div>
+            </div>
+            <div class="tariff-card" data-tariff="pro">
+                <div class="tariff-header">
+                    <h3>Pro</h3>
+                    <p>Для HR и фрилансеров</p>
+                    <img src="IMAGES/Group_1171274216.svg" alt="Иконка тарифа">
+                    <div class="tariff-badge">Текущий тариф</div>
+                </div>
+                <div class="tariff-body">
+                    <div class="price-row">
+                        <span class="price">1 299 ₽</span>
+                        <span class="old-price">2 600 ₽</span>
+                    </div>
+                    <p class="installment">или 279 ₽/мес. при рассрочке на 24 мес.</p>
+                    <ul class="tariff-features">
+                        <li>Все пункты тарифа Beginner</li>
+                        <li>Экспорт истории</li>
+                        <li>Рекомендации по приоритетам</li>
+                    </ul>
+                    <button class="tariff-btn">Подробнее</button>
+                </div>
+            </div>
+            <div class="tariff-card" data-tariff="business">
+                <div class="tariff-header">
+                    <h3>Business</h3>
+                    <p>Для корпоративных клиентов</p>
+                    <img src="IMAGES/Group_1171274214.svg" alt="Иконка тарифа">
+                    <div class="tariff-badge">Текущий тариф</div>
+                </div>
+                <div class="tariff-body">
+                    <div class="price-row">
+                        <span class="price">2 379 ₽</span>
+                        <span class="old-price">3 700 ₽</span>
+                    </div>
+                    <p class="installment">или 279 ₽/мес. при рассрочке на 24 мес.</p>
+                    <ul class="tariff-features">
+                        <li>Все пункты тарифа Pro</li>
+                        <li>Безлимитное количество запросов</li>
+                        <li>Приоритетная поддержка</li>
+                    </ul>
+                    <button class="tariff-btn">Подробнее</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-login" class="page">
+        <div class="login-layout">
+            <div class="login-left">
+                <h2>ДЛЯ ОФОРМЛЕНИЯ ПОДПИСКИ НА ТАРИФ, НЕОБХОДИМО АВТОРИЗОВАТЬСЯ.</h2>
+                <img src="IMAGES/Characters.png" alt="Иллюстрация ключа">
+            </div>
+            <div class="login-right">
+                <div class="login-container">
+                    <img src="IMAGES/Group 1171274237.svg" alt="Замок" class="padlock-icon">
+                    <div class="login-tabs">
+                        <div class="active">Войти</div>
+                        <div style="cursor: not-allowed; color: #ccc;">Зарегистрироваться</div>
+                    </div>
+                    <form id="login-form">
+                        <div class="form-group" id="login-group">
+                            <label>Логин или номер телефона:</label>
+                            <input type="text" id="login-input" required>
+                            <div class="error-text">Введите корректные данные</div>
+                        </div>
+                        <div class="form-group" id="password-group">
+                            <label>Пароль:</label>
+                            <input type="password" id="password-input" required>
+                            <div class="error-text">Неправильный пароль</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block" id="login-submit-btn" disabled>Войти</button>
+                        <div style="text-align: center; margin-top: 15px;">
+                            <a href="#" style="font-size: 13px; color: var(--secondary-color); text-decoration: none;">Восстановить пароль</a>
+                        </div>
+                    </form>
+                    <div class="social-login">
+                        <p>Войти через:</p>
+                        <div class="social-buttons">
+                            <button type="button">Google</button>
+                            <button type="button">Facebook</button>
+                            <button type="button">Яндекс</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-search" class="page">
+        <div class="search-layout">
+            <div class="search-left">
+                <h2>НАЙДИТЕ НЕОБХОДИМЫЕ ДАННЫЕ В ПАРУ КЛИКОВ.</h2>
+                <p>Задайте параметры поиска. Чем больше заполните, тем точнее поиск</p>
+                <div class="search-form">
+                    <form id="search-form">
+                        <div class="search-form-content">
+                            <div class="form-inputs">
+                                <div class="form-group" id="inn-group">
+                                    <label>ИНН компании <span class="required-mark">*</span></label>
+                                    <input type="text" id="search-inn" placeholder="10 цифр" required>
+                                    <div class="error-text">Введите корректные данные</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Тональность</label>
+                                    <select id="search-tonality" required>
+                                        <option value="any">Любая</option>
+                                        <option value="positive">Позитивная</option>
+                                        <option value="negative">Негативная</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Количество документов в выдаче <span class="required-mark">*</span></label>
+                                    <input type="number" id="search-limit" min="1" max="1000" value="100" placeholder="От 1 до 1000" required>
+                                    <div class="error-text">Введите число от 1 до 1000</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Диапазон поиска <span class="required-mark">*</span></label>
+                                    <div class="date-range">
+                                        <div style="flex:1;"><input type="date" id="search-date-from" required></div>
+                                        <div style="flex:1;"><input type="date" id="search-date-to" required></div>
+                                    </div>
+                                    <div class="error-text" id="date-error">Даты не могут быть в будущем. Дата начала не может быть позже даты конца.</div>
+                                </div>
+                            </div>
+
+                            <div class="form-checkboxes">
+                                <label class="checkbox-item"><input type="checkbox" id="chk-max-fullness"> Признак максимальной полноты</label>
+                                <label class="checkbox-item"><input type="checkbox" id="chk-business-context"> Упоминания в бизнес-контексте</label>
+                                <label class="checkbox-item"><input type="checkbox" id="chk-main-role"> Главная роль в публикации</label>
+                                <label class="checkbox-item"><input type="checkbox" id="chk-risk-factors"> Публикации только с риск-факторами</label>
+                                <label class="checkbox-item"><input type="checkbox" id="chk-tech-news"> Включать технические новости рынков</label>
+                                <label class="checkbox-item"><input type="checkbox" id="chk-announcements"> Включать анонсы и календари</label>
+                                <label class="checkbox-item"><input type="checkbox" id="chk-digests"> Включать сводки новостей</label>
+                            </div>
+                        </div>
+                        <div style="margin-top: 30px; text-align: right;">
+                            <button type="submit" class="btn btn-primary" style="width: 100%; max-width: 200px;" id="search-submit-btn">Поиск</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="search-right">
+                <img src="IMAGES/Group 1171274244.png" alt="Иллюстрация поиска">
+            </div>
+        </div>
+    </section>
+
+    <section id="page-results" class="page">
+        <div class="results-container">
+            <div class="histogram-section">
+                <h2 style="margin-bottom: 20px;">Общая сводка</h2>
+                <p id="results-count" style="color: #666; margin-bottom: 15px;">Найдено 0 вариантов</p>
+                <div class="loader" id="histogram-loader"></div>
+                <div class="histogram-table-wrapper">
+                    <table class="histogram-table" id="histogram-table">
+                        <thead><tr><th>Период</th></tr></thead>
+                        <tbody>
+                            <tr><td>Всего</td></tr>
+                            <tr><td>Риски</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border-color); margin-bottom: 30px;">
+
+            <h2 style="margin-bottom: 20px;">Список публикаций</h2>
+            <div class="documents-list" id="documents-list"></div>
+            <div class="loader" id="docs-loader"></div>
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn btn-outline" id="show-more-btn" style="display: none;" onclick="loadMoreDocuments()">Показать больше</button>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <img src="IMAGES/eqw.svg" alt="СКАН">
+            </div>
+            <div class="footer-info">
+                <p>г. Москва, Цветной б-р, 40</p>
+                <p>+7 495 771 21 60</p>
+                <p>info@skan.ru</p>
+                <p style="margin-top: 15px; opacity: 0.7;">Copyright. 2022</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const API_BASE = 'https://gateway.scan-interfax.ru/api/v1';
+        
+        const state = {
+            token: localStorage.getItem('accessToken') || null,
+            expire: localStorage.getItem('tokenExpire') || null,
+            accountInfo: null,
+            searchParams: null,
+            allDocumentIds: [],
+            loadedDocumentsCount: 0,
+            currentView: 'main'
+        };
+
+        const loginInput = document.getElementById('login-input');
+        const passwordInput = document.getElementById('password-input');
+        const loginSubmitBtn = document.getElementById('login-submit-btn');
+        
+        function navigate(page) {
+            if (page !== 'main' && page !== 'login' && !state.token) {
+                page = 'login';
+            }
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${page}`).classList.add('active');
+            state.currentView = page;
+            updateHeaderState();
+            if (page === 'main') renderTariffs();
+        }
+
+        function updateHeaderState() {
+            const authBlock = document.getElementById('auth-block');
+            const userBlock = document.getElementById('user-block');
+            
+            if (state.token && state.accountInfo) {
+                authBlock.style.display = 'none';
+                userBlock.style.display = 'flex';
+                const { usedCompanyCount, companyLimit } = state.accountInfo.eventFiltersInfo;
+                document.getElementById('used-companies').textContent = usedCompanyCount;
+                document.getElementById('company-limit').textContent = companyLimit;
+            } else {
+                authBlock.style.display = 'flex';
+                userBlock.style.display = 'none';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('accessToken');
+            localStorage.removeItem('tokenExpire');
+            state.token = null;
+            state.expire = null;
+            state.accountInfo = null;
+            navigate('main');
+        }
+
+        function renderTariffs() {
+            const cards = document.querySelectorAll('.tariff-card');
+            cards.forEach(card => {
+                card.classList.remove('current');
+                const btn = card.querySelector('.tariff-btn');
+                btn.textContent = 'Подробнее';
+                btn.onclick = null;
+            });
+
+            if (state.token) {
+                const currentCard = document.querySelector('.tariff-card[data-tariff="beginner"]');
+                if (currentCard) {
+                    currentCard.classList.add('current');
+                    const btn = currentCard.querySelector('.tariff-btn');
+                    btn.textContent = 'Перейти в личный кабинет';
+                    btn.onclick = () => alert('Переход в личный кабинет');
+                }
+            }
+        }
+
+        let carouselIndex = 0;
+        function moveCarousel(direction) {
+            const track = document.getElementById('carousel-track');
+            const cards = track.querySelectorAll('.carousel-card');
+            if (!cards.length) return;
+            
+            const maxIndex = cards.length - (window.innerWidth > 992 ? 3 : (window.innerWidth > 768 ? 2 : 1));
+            carouselIndex += direction;
+            
+            if (carouselIndex < 0) carouselIndex = 0;
+            if (carouselIndex > maxIndex) carouselIndex = Math.max(0, maxIndex);
+            
+            const cardWidth = cards[0].offsetWidth + 20;
+            track.style.transform = `translateX(-${carouselIndex * cardWidth}px)`;
+        }
+
+        function checkLoginInputs() {
+            loginSubmitBtn.disabled = !(loginInput.value.trim() !== '' && passwordInput.value.trim() !== '');
+        }
+
+        loginInput.addEventListener('input', checkLoginInputs);
+        passwordInput.addEventListener('input', checkLoginInputs);
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            document.getElementById('login-group').classList.remove('has-error');
+            document.getElementById('password-group').classList.remove('has-error');
+            loginSubmitBtn.disabled = true;
+            loginSubmitBtn.textContent = 'Загрузка...';
+
+            try {
+                const response = await fetch(`${API_BASE}/account/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ login: loginInput.value, password: passwordInput.value })
+                });
+
+                if (!response.ok) {
+                    document.getElementById(response.status === 401 ? 'password-group' : 'login-group').classList.add('has-error');
+                    throw new Error('Login failed');
+                }
+
+                const data = await response.json();
+                state.token = data.accessToken;
+                state.expire = data.expire;
+                localStorage.setItem('accessToken', data.accessToken);
+                localStorage.setItem('tokenExpire', data.expire);
+
+                await fetchAccountInfo();
+                if (state.accountInfo) navigate('main');
+            } catch (error) {
+                console.error(error);
+                loginSubmitBtn.disabled = false;
+            } finally {
+                loginSubmitBtn.textContent = 'Войти';
+                checkLoginInputs();
+            }
+        });
+
+        async function fetchAccountInfo() {
+            if (!state.token) return;
+            try {
+                const response = await fetch(`${API_BASE}/account/info`, {
+                    method: 'GET',
+                    headers: { 'Authorization': `Bearer ${state.token}`, 'Accept': 'application/json' }
+                });
+                if (response.ok) state.accountInfo = await response.json();
+                else if (response.status === 401) logout();
+            } catch (error) { console.error(error); }
+        }
+
+        const innInput = document.getElementById('search-inn');
+        const dateFromInput = document.getElementById('search-date-from');
+        const dateToInput = document.getElementById('search-date-to');
+        const dateError = document.getElementById('date-error');
+
+        function validateSearchForm() {
+            let isValid = true;
+            if (!/^\d{10}(\d{2})?$/.test(innInput.value.trim())) {
+                document.getElementById('inn-group').classList.add('has-error');
+                isValid = false;
+            } else document.getElementById('inn-group').classList.remove('has-error');
+
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const fromDate = dateFromInput.value ? new Date(dateFromInput.value) : null;
+            const toDate = dateToInput.value ? new Date(dateToInput.value) : null;
+
+            if (!fromDate || !toDate || fromDate > today || toDate > today || fromDate > toDate) {
+                dateError.style.display = 'block';
+                isValid = false;
+            } else dateError.style.display = 'none';
+
+            const limitInput = document.getElementById('search-limit');
+            const limit = parseInt(limitInput.value);
+            if (isNaN(limit) || limit < 1 || limit > 1000) {
+                limitInput.parentElement.classList.add('has-error');
+                isValid = false;
+            } else limitInput.parentElement.classList.remove('has-error');
+
+            return isValid;
+        }
+
+        [innInput, dateFromInput, dateToInput].forEach(input => input.addEventListener('input', validateSearchForm));
+
+        document.getElementById('search-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!validateSearchForm()) return;
+
+            const btn = document.getElementById('search-submit-btn');
+            btn.disabled = true; btn.textContent = 'Поиск...';
+
+            const params = {
+                issueDateInterval: { startDate: `${dateFromInput.value}T00:00:00+03:00`, endDate: `${dateToInput.value}T23:59:59+03:00` },
+                searchContext: {
+                    targetSearchEntitiesContext: {
+                        targetSearchEntities: [{
+                            type: "company", sparkId: null, entityId: null, inn: parseInt(innInput.value),
+                            maxFullness: document.getElementById('chk-max-fullness').checked,
+                            inBusinessNews: document.getElementById('chk-business-context').checked
+                        }],
+                        onlyMainRole: document.getElementById('chk-main-role').checked,
+                        tonality: document.getElementById('search-tonality').value,
+                        onlyWithRiskFactors: document.getElementById('chk-risk-factors').checked,
+                        riskFactors: { and: [], or: [], not: [] },
+                        themes: { and: [], or: [], not: [] }
+                    },
+                    themesFilter: { and: [], or: [], not: [] }
+                },
+                attributeFilters: {
+                    excludeTechNews: !document.getElementById('chk-tech-news').checked,
+                    excludeAnnouncements: !document.getElementById('chk-announcements').checked,
+                    excludeDigests: !document.getElementById('chk-digests').checked
+                },
+                similarMode: "duplicates",
+                limit: parseInt(document.getElementById('search-limit').value),
+                sortType: "sourceInfluence", sortDirectionType: "desc", intervalType: "month", histogramTypes: ["totalDocuments", "riskFactors"]
+            };
+
+            state.searchParams = params;
+            state.loadedDocumentsCount = 0;
+            state.allDocumentIds = [];
+
+            try {
+                await Promise.all([fetchHistograms(params), fetchObjectSearch(params)]);
+                navigate('results');
+            } catch (error) {
+                console.error(error);
+                alert('Ошибка при выполнении поиска.');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Поиск';
+            }
+        });
+
+        async function fetchHistograms(params) {
+            const response = await fetch(`${API_BASE}/objectsearch/histograms`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': `Bearer ${state.token}` },
+                body: JSON.stringify(params)
+            });
+            if (response.ok) renderHistogram((await response.json()).data);
+            else if (response.status === 401) logout();
+        }
+
+        async function fetchObjectSearch(params) {
+            const response = await fetch(`${API_BASE}/objectsearch`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': `Bearer ${state.token}` },
+                body: JSON.stringify(params)
+            });
+            if (response.ok) {
+                const data = await response.json();
+                state.allDocumentIds = data.items.map(item => item.encodedId);
+                document.getElementById('results-count').textContent = `Найдено ${state.allDocumentIds.length} вариантов`;
+                document.getElementById('documents-list').innerHTML = '';
+                document.getElementById('show-more-btn').style.display = 'none';
+                if (state.allDocumentIds.length > 0) await loadMoreDocuments();
+            } else if (response.status === 401) logout();
+        }
+
+        function renderHistogram(data) {
+            const thead = document.querySelector('#histogram-table thead tr');
+            const totalRow = document.querySelectorAll('#histogram-table tbody tr')[0];
+            const riskRow = document.querySelectorAll('#histogram-table tbody tr')[1];
+
+            thead.innerHTML = '<th>Период</th>';
+            totalRow.innerHTML = '<td>Всего</td>';
+            riskRow.innerHTML = '<td>Риски</td>';
+
+            const totalDocs = data.find(d => d.histogramType === 'totalDocuments')?.data || [];
+            const riskFactors = data.find(d => d.histogramType === 'riskFactors')?.data || [];
+            const allDates = [...new Set([...totalDocs.map(d => d.date), ...riskFactors.map(d => d.date)])].sort((a, b) => new Date(a) - new Date(b));
+
+            allDates.forEach(date => {
+                const formattedDate = new Date(date).toLocaleDateString('ru-RU');
+                thead.innerHTML += `<th>${formattedDate}</th>`;
+                totalRow.innerHTML += `<td>${totalDocs.find(d => d.date === date)?.value || 0}</td>`;
+                riskRow.innerHTML += `<td>${riskFactors.find(d => d.date === date)?.value || 0}</td>`;
+            });
+        }
+
+        async function loadMoreDocuments() {
+            if (state.loadedDocumentsCount >= state.allDocumentIds.length) {
+                document.getElementById('show-more-btn').style.display = 'none';
+                return;
+            }
+
+            const btn = document.getElementById('show-more-btn');
+            btn.style.display = 'none';
+            document.getElementById('docs-loader').style.display = 'block';
+
+            const idsToLoad = state.allDocumentIds.slice(state.loadedDocumentsCount, state.loadedDocumentsCount + 10);
+            
+            try {
+                const response = await fetch(`${API_BASE}/documents`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': `Bearer ${state.token}` },
+                    body: JSON.stringify({ ids: idsToLoad })
+                });
+
+                if (response.ok) {
+                    renderDocuments(await response.json());
+                    state.loadedDocumentsCount += idsToLoad.length;
+                    if (state.loadedDocumentsCount < state.allDocumentIds.length) btn.style.display = 'inline-block';
+                } else if (response.status === 401) logout();
+            } catch (error) { console.error(error); } 
+            finally { document.getElementById('docs-loader').style.display = 'none'; }
+        }
+
+        function renderDocuments(documents) {
+            const container = document.getElementById('documents-list');
+            documents.forEach(doc => {
+                if (doc.ok) {
+                    const { title, issueDate, source, content, url } = doc.ok;
+                    let plainText = content.markup.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+                    if (plainText.length > 300) plainText = plainText.substring(0, 300) + '...';
+
+                    const card = document.createElement('div');
+                    card.className = 'document-card';
+                    card.innerHTML = `
+                        <div class="doc-header">
+                            <span>${new Date(issueDate).toLocaleDateString('ru-RU')}</span>
+                            <span>${source.name}</span>
+                        </div>
+                        <a href="${url}" target="_blank" class="doc-title">${title.text}</a>
+                        <div class="doc-content">${plainText}</div>
+                        <div class="doc-footer">
+                            <span>СМИ: ${source.name}</span>
+                            <span>Слов: ${doc.ok.attributes.wordCount}</span>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                }
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            const today = new Date();
+            const thirtyDaysAgo = new Date(today);
+            thirtyDaysAgo.setDate(today.getDate() - 30);
+            document.getElementById('search-date-to').value = today.toISOString().split('T')[0];
+            document.getElementById('search-date-from').value = thirtyDaysAgo.toISOString().split('T')[0];
+
+            if (state.token) await fetchAccountInfo();
+            navigate('main');
+        });
+    </script>
+</body>
+</html>
