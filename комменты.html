@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система комментариев</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 800px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .header-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .header-title span {
+            color: #888;
+            font-weight: normal;
+        }
+
+        .sorting-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .sort-select {
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            outline: none;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .favorites-toggle {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .favorites-toggle.active {
+            color: #e53935;
+            font-weight: 600;
+        }
+
+        .main-form {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #ddd;
+            flex-shrink: 0;
+            object-fit: cover;
+        }
+
+        .form-content {
+            flex-grow: 1;
+        }
+
+        .form-header {
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .textarea-wrapper {
+            position: relative;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            resize: vertical;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            border-color: #999;
+        }
+
+        textarea.error {
+            border-color: #e53935;
+        }
+
+        .char-counter {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .char-counter.error {
+            color: #e53935;
+        }
+
+        .error-message {
+            color: #e53935;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-message.visible {
+            display: block;
+        }
+
+        .form-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+
+        .submit-btn {
+            padding: 8px 20px;
+            background-color: #2196f3;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        .submit-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .comments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .comment-node {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .comment-content {
+            flex-grow: 1;
+        }
+
+        .comment-header {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+
+        .comment-author {
+            font-weight: 600;
+            font-size: 15px;
+            color: #1a73e8;
+        }
+
+        .comment-date {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .comment-text {
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 10px;
+            word-wrap: break-word;
+        }
+
+        .comment-actions {
+            display: flex;
+            gap: 15px;
+            font-size: 13px;
+            color: #666;
+            align-items: center;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: inherit;
+            font-size: inherit;
+            padding: 0;
+            transition: color 0.2s;
+        }
+
+        .action-btn:hover {
+            color: #1a73e8;
+        }
+
+        .action-btn.favorite.active {
+            color: #e53935;
+        }
+
+        .action-btn.favorite.active svg {
+            fill: #e53935;
+            stroke: #e53935;
+        }
+
+        .rating-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .rating-value {
+            font-weight: 600;
+        }
+
+        .rating-value.positive {
+            color: #4caf50;
+        }
+
+        .rating-value.negative {
+            color: #e53935;
+        }
+
+        .replies-container {
+            margin-left: 65px;
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .reply-form-container {
+            margin-left: 65px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .reply-form-container.active {
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            .app-container {
+                padding: 15px;
+            }
+
+            .main-form, .comment-node {
+                gap: 10px;
+            }
+
+            .avatar {
+                width: 40px;
+                height: 40px;
+            }
+
+            .replies-container, .reply-form-container {
+                margin-left: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header-controls">
+        <div class="header-title">Комментарии <span id="commentsCount">(0)</span></div>
+        <div class="sorting-area">
+            <select class="sort-select" id="sortSelect">
+                <option value="date-desc">По дате (убывание)</option>
+                <option value="date-asc">По дате (возрастание)</option>
+                <option value="rating-desc">По оценкам (убывание)</option>
+                <option value="rating-asc">По оценкам (возрастание)</option>
+                <option value="replies-desc">По ответам (убывание)</option>
+                <option value="replies-asc">По ответам (возрастание)</option>
+            </select>
+            <label class="favorites-toggle" id="favoritesToggle">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                Избранное
+            </label>
+        </div>
+    </div>
+
+    <div class="main-form">
+        <img src="https://i.pravatar.cc/150?img=11" alt="User" class="avatar">
+        <div class="form-content">
+            <div class="form-header">Максим Авдеенко</div>
+            <div class="textarea-wrapper">
+                <textarea id="mainInput" placeholder="Введите текст..." maxlength="1000"></textarea>
+                <div class="char-counter" id="mainCounter">0 / 1000</div>
+            </div>
+            <div class="error-message" id="mainError">Слишком длинное сообщение</div>
+            <div class="form-footer">
+                <button class="submit-btn" id="mainSubmit" disabled>Отправить</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="comments-list" id="commentsList"></div>
+</div>
+
+<script>
+    class CommentModel {
+        constructor(data) {
+            this.id = data.id;
+            this.parentId = data.parentId || null;
+            this.author = data.author;
+            this.avatar = data.avatar;
+            this.text = data.text;
+            this.date = data.date;
+            this.rating = data.rating || 0;
+            this.isFavorite = data.isFavorite || false;
+            this.userVote = data.userVote || 0;
+        }
+    }
+
+    class Store {
+        constructor() {
+            this.key = 'comments_system_data';
+            this.comments = this.load();
+        }
+
+        load() {
+            const saved = localStorage.getItem(this.key);
+            if (saved) {
+                try {
+                    return JSON.parse(saved).map(c => new CommentModel(c));
+                } catch (e) {
+                    return this.getMockData();
+                }
+            }
+            return this.getMockData();
+        }
+
+        save() {
+            localStorage.setItem(this.key, JSON.stringify(this.comments));
+        }
+
+        add(comment) {
+            this.comments.push(comment);
+            this.save();
+        }
+
+        update(id, updates) {
+            const index = this.comments.findIndex(c => c.id === id);
+            if (index !== -1) {
+                this.comments[index] = { ...this.comments[index], ...updates };
+                this.save();
+            }
+        }
+
+        getMockData() {
+            const now = Date.now();
+            return [
+                new CommentModel({
+                    id: '1',
+                    author: 'Алексей_1994b',
+                    avatar: 'https://i.pravatar.cc/150?img=12',
+                    text: 'Самое обидное когда сценарий по сути есть - в виде книг, где нет сюжетных дыр, всё логично, стройное повествование и достаточно взять и экранизировать оригинал как это было в первых фильмах с минимальным количеством отсебятины и зритель с восторгом примет любой такой фильм и сериал, однако вместо этого "Кольца власти" просто позаимствовали имена из оригинала, куски истории, мало связанные между собой и выдали очередной среднячковый сериал на один раз в лучшем случае.',
+                    date: now - 86400000,
+                    rating: 6
+                }),
+                new CommentModel({
+                    id: '2',
+                    parentId: '1',
+                    author: 'Джунбокс3000',
+                    avatar: 'https://i.pravatar.cc/150?img=13',
+                    text: 'Наверное, самая большая ошибка создателей сериала была в том, что они поставили уж слишком много надежд на поддержку фанатов вселенной. Как оказалось на деле, большинство "фанатов" с самой настоящей яростью и желчью стали уничтожать сериал, при этом объективности в отзывах самый минимум.',
+                    date: now - 86000000,
+                    rating: 3
+                }),
+                new CommentModel({
+                    id: '3',
+                    author: 'Мистер_душнила',
+                    avatar: 'https://i.pravatar.cc/150?img=14',
+                    text: 'Какую-то дичь несешь, братиш!',
+                    date: now - 85000000,
+                    rating: 5
+                })
+            ];
+        }
+    }
+
+    class View {
+        constructor() {
+            this.listContainer = document.getElementById('commentsList');
+            this.countEl = document.getElementById('commentsCount');
+            this.sortSelect = document.getElementById('sortSelect');
+            this.favoritesToggle = document.getElementById('favoritesToggle');
+            
+            this.mainInput = document.getElementById('mainInput');
+            this.mainCounter = document.getElementById('mainCounter');
+            this.mainSubmit = document.getElementById('mainSubmit');
+            this.mainError = document.getElementById('mainError');
+        }
+
+        formatDate(timestamp) {
+            const d = new Date(timestamp);
+            const day = String(d.getDate()).padStart(2, '0');
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const year = d.getFullYear();
+            const hours = String(d.getHours()).padStart(2, '0');
+            const minutes = String(d.getMinutes()).padStart(2, '0');
+            return `${day}.${month}.${year} ${hours}:${minutes}`;
+        }
+
+        render(comments, isFavFilterActive, onAction) {
+            this.listContainer.innerHTML = '';
+            this.countEl.textContent = `(${comments.length})`;
+            
+            if (isFavFilterActive) {
+                this.favoritesToggle.classList.add('active');
+            } else {
+                this.favoritesToggle.classList.remove('active');
+            }
+
+            const rootComments = comments.filter(c => !c.parentId);
+            
+            rootComments.forEach(root => {
+                const node = this.createCommentNode(root, comments, onAction);
+                this.listContainer.appendChild(node);
+            });
+        }
+
+        createCommentNode(comment, allComments, onAction) {
+            const wrapper = document.createElement('div');
+            
+            const mainDiv = document.createElement('div');
+            mainDiv.className = 'comment-node';
+            
+            const ratingClass = comment.rating > 0 ? 'positive' : (comment.rating < 0 ? 'negative' : '');
+            const favClass = comment.isFavorite ? 'active' : '';
+            const favText = comment.isFavorite ? 'В избранном' : 'В избранное';
+            
+            mainDiv.innerHTML = `
+                <img src="${comment.avatar}" alt="Avatar" class="avatar">
+                <div class="comment-content">
+                    <div class="comment-header">
+                        <span class="comment-author">${comment.author}</span>
+                        <span class="comment-date">${this.formatDate(comment.date)}</span>
+                    </div>
+                    <div class="comment-text">${comment.text}</div>
+                    <div class="comment-actions">
+                        <button class="action-btn reply-btn" data-id="${comment.id}">Ответить</button>
+                        <button class="action-btn favorite ${favClass}" data-id="${comment.id}">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                            ${favText}
+                        </button>
+                        <div class="rating-group">
+                            <button class="action-btn vote-up" data-id="${comment.id}">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                            </button>
+                            <span class="rating-value ${ratingClass}">${comment.rating}</span>
+                            <button class="action-btn vote-down" data-id="${comment.id}">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const replyFormContainer = document.createElement('div');
+            replyFormContainer.className = 'reply-form-container';
+            replyFormContainer.id = `reply-form-${comment.id}`;
+            
+            const replyHtml = `
+                <div class="main-form" style="margin-bottom: 0;">
+                    <img src="https://i.pravatar.cc/150?img=11" alt="User" class="avatar">
+                    <div class="form-content">
+                        <div class="form-header">Максим Авдеенко</div>
+                        <div class="textarea-wrapper">
+                            <textarea class="reply-input" placeholder="Введите текст..." maxlength="1000"></textarea>
+                            <div class="char-counter reply-counter">0 / 1000</div>
+                        </div>
+                        <div class="error-message reply-error">Слишком длинное сообщение</div>
+                        <div class="form-footer">
+                            <button class="submit-btn reply-submit" data-id="${comment.id}" disabled>Отправить</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            replyFormContainer.innerHTML = replyHtml;
+            
+            const repliesContainer = document.createElement('div');
+            repliesContainer.className = 'replies-container';
+            
+            const replies = allComments.filter(c => c.parentId === comment.id).sort((a, b) => a.date - b.date);
+            replies.forEach(reply => {
+                repliesContainer.appendChild(this.createReplyNode(reply, onAction));
+            });
+
+            wrapper.appendChild(mainDiv);
+            wrapper.appendChild(replyFormContainer);
+            if (replies.length > 0) {
+                wrapper.appendChild(repliesContainer);
+            }
+
+            this.bindNodeEvents(wrapper, onAction);
+            return wrapper;
+        }
+
+        createReplyNode(comment, onAction) {
+            const div = document.createElement('div');
+            div.className = 'comment-node';
+            
+            const ratingClass = comment.rating > 0 ? 'positive' : (comment.rating < 0 ? 'negative' : '');
+            const favClass = comment.isFavorite ? 'active' : '';
+            const favText = comment.isFavorite ? 'В избранном' : 'В избранное';
+            
+            div.innerHTML = `
+                <img src="${comment.avatar}" alt="Avatar" class="avatar">
+                <div class="comment-content">
+                    <div class="comment-header">
+                        <span class="comment-author">${comment.author}</span>
+                        <span class="comment-date">${this.formatDate(comment.date)}</span>
+                    </div>
+                    <div class="comment-text">${comment.text}</div>
+                    <div class="comment-actions">
+                        <button class="action-btn favorite ${favClass}" data-id="${comment.id}">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                            ${favText}
+                        </button>
+                        <div class="rating-group">
+                            <button class="action-btn vote-up" data-id="${comment.id}">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                            </button>
+                            <span class="rating-value ${ratingClass}">${comment.rating}</span>
+                            <button class="action-btn vote-down" data-id="${comment.id}">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            this.bindNodeEvents(div, onAction);
+            return div;
+        }
+
+        bindNodeEvents(node, onAction) {
+            const replyBtn = node.querySelector('.reply-btn');
+            if (replyBtn) {
+                replyBtn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.dataset.id;
+                    const form = node.querySelector(`#reply-form-${id}`);
+                    form.classList.toggle('active');
+                });
+            }
+
+            node.querySelectorAll('.favorite').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    onAction('favorite', e.currentTarget.dataset.id);
+                });
+            });
+
+            node.querySelectorAll('.vote-up').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    onAction('vote', { id: e.currentTarget.dataset.id, value: 1 });
+                });
+            });
+
+            node.querySelectorAll('.vote-down').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    onAction('vote', { id: e.currentTarget.dataset.id, value: -1 });
+                });
+            });
+
+            const replyInput = node.querySelector('.reply-input');
+            if (replyInput) {
+                const counter = node.querySelector('.reply-counter');
+                const error = node.querySelector('.reply-error');
+                const submit = node.querySelector('.reply-submit');
+
+                replyInput.addEventListener('input', (e) => {
+                    const len = e.target.value.length;
+                    counter.textContent = `${len} / 1000`;
+                    
+                    if (len > 1000) {
+                        counter.classList.add('error');
+                        error.classList.add('visible');
+                        replyInput.classList.add('error');
+                        submit.disabled = true;
+                    } else {
+                        counter.classList.remove('error');
+                        error.classList.remove('visible');
+                        replyInput.classList.remove('error');
+                        submit.disabled = len === 0;
+                    }
+                });
+
+                submit.addEventListener('click', (e) => {
+                    const parentId = e.currentTarget.dataset.id;
+                    const text = replyInput.value.trim();
+                    if (text && text.length <= 1000) {
+                        onAction('submit', { parentId, text });
+                        replyInput.value = '';
+                        counter.textContent = '0 / 1000';
+                        submit.disabled = true;
+                        node.querySelector(`#reply-form-${parentId}`).classList.remove('active');
+                    }
+                });
+            }
+        }
+    }
+
+    class App {
+        constructor() {
+            this.store = new Store();
+            this.view = new View();
+            
+            this.isFavoritesFilter = false;
+            this.currentSort = 'date-desc';
+            
+            this.initMainForm();
+            this.initSorting();
+            this.render();
+        }
+
+        initMainForm() {
+            const updateState = () => {
+                const len = this.view.mainInput.value.length;
+                this.view.mainCounter.textContent = `${len} / 1000`;
+                
+                if (len > 1000) {
+                    this.view.mainCounter.classList.add('error');
+                    this.view.mainError.classList.add('visible');
+                    this.view.mainInput.classList.add('error');
+                    this.view.mainSubmit.disabled = true;
+                } else {
+                    this.view.mainCounter.classList.remove('error');
+                    this.view.mainError.classList.remove('visible');
+                    this.view.mainInput.classList.remove('error');
+                    this.view.mainSubmit.disabled = len === 0;
+                }
+            };
+
+            this.view.mainInput.addEventListener('input', updateState);
+
+            this.view.mainSubmit.addEventListener('click', () => {
+                const text = this.view.mainInput.value.trim();
+                if (text && text.length <= 1000) {
+                    const newComment = new CommentModel({
+                        id: Date.now().toString(),
+                        author: 'Максим Авдеенко',
+                        avatar: 'https://i.pravatar.cc/150?img=11',
+                        text: text,
+                        date: Date.now()
+                    });
+                    this.store.add(newComment);
+                    this.view.mainInput.value = '';
+                    updateState();
+                    this.render();
+                }
+            });
+        }
+
+        initSorting() {
+            this.view.sortSelect.addEventListener('change', (e) => {
+                this.currentSort = e.target.value;
+                this.render();
+            });
+
+            this.view.favoritesToggle.addEventListener('click', () => {
+                this.isFavoritesFilter = !this.isFavoritesFilter;
+                this.render();
+            });
+        }
+
+        handleAction(type, payload) {
+            if (type === 'favorite') {
+                const comment = this.store.comments.find(c => c.id === payload);
+                if (comment) {
+                    this.store.update(payload, { isFavorite: !comment.isFavorite });
+                    this.render();
+                }
+            } else if (type === 'vote') {
+                const { id, value } = payload;
+                const comment = this.store.comments.find(c => c.id === id);
+                if (comment) {
+                    let ratingChange = 0;
+                    let newVote = 0;
+
+                    if (comment.userVote === 0) {
+                        newVote = value;
+                        ratingChange = value;
+                    } else if (comment.userVote === value) {
+                        newVote = 0;
+                        ratingChange = -value;
+                    } else {
+                        newVote = value;
+                        ratingChange = value * 2;
+                    }
+
+                    this.store.update(id, { 
+                        rating: comment.rating + ratingChange,
+                        userVote: newVote
+                    });
+                    this.render();
+                }
+            } else if (type === 'submit') {
+                const { parentId, text } = payload;
+                const newReply = new CommentModel({
+                    id: Date.now().toString(),
+                    parentId: parentId,
+                    author: 'Максим Авдеенко',
+                    avatar: 'https://i.pravatar.cc/150?img=11',
+                    text: text,
+                    date: Date.now()
+                });
+                this.store.add(newReply);
+                this.render();
+            }
+        }
+
+        getFilteredAndSorted() {
+            let comments = [...this.store.comments];
+
+            if (this.isFavoritesFilter) {
+                const favIds = new Set(comments.filter(c => c.isFavorite).map(c => c.id));
+                comments = comments.filter(c => favIds.has(c.id) || (c.parentId && favIds.has(c.parentId)));
+            }
+
+            const sortKey = this.currentSort.split('-')[0];
+            const sortDir = this.currentSort.split('-')[1] === 'asc' ? 1 : -1;
+
+            const repliesCount = {};
+            comments.forEach(c => {
+                if (c.parentId) {
+                    repliesCount[c.parentId] = (repliesCount[c.parentId] || 0) + 1;
+                }
+            });
+
+            return comments.sort((a, b) => {
+                if (sortKey === 'date') return (a.date - b.date) * sortDir;
+                if (sortKey === 'rating') return (a.rating - b.rating) * sortDir;
+                if (sortKey === 'replies') {
+                    const countA = repliesCount[a.id] || 0;
+                    const countB = repliesCount[b.id] || 0;
+                    return (countA - countB) * sortDir;
+                }
+                return 0;
+            });
+        }
+
+        render() {
+            const sortedComments = this.getFilteredAndSorted();
+            this.view.render(sortedComments, this.isFavoritesFilter, this.handleAction.bind(this));
+        }
+    }
+
+    new App();
+</script>
+</body>
+</html>
